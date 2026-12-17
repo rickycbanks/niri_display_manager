@@ -95,11 +95,12 @@ def _run_udev_loop() -> None:
     # A plain frozenset variable can't be shared by reference with the callback.
     last_names_ref: list[frozenset] = [frozenset()]
 
-    with pyudev.MonitorObserver(monitor, _make_udev_callback(last_names_ref)) as observer:
-        # Also do an initial check at startup
-        last_names_ref[0] = _check_and_apply(last_names_ref[0])
-        while True:
-            time.sleep(60)  # Observer runs on its own thread; main thread just idles
+    # MonitorObserver is a Thread, not a context manager
+    pyudev.MonitorObserver(monitor, callback=_make_udev_callback(last_names_ref)).start()
+    # Also do an initial check at startup
+    last_names_ref[0] = _check_and_apply(last_names_ref[0])
+    while True:
+        time.sleep(60)  # Observer runs on its own thread; main thread just idles
 
 
 def _make_udev_callback(last_names_ref: list):
