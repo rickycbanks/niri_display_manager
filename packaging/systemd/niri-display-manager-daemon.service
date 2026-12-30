@@ -6,7 +6,7 @@ After=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=%h/.local/bin/niri-display-manager --daemon
+ExecStart=/usr/bin/niri-display-manager --daemon
 Restart=on-failure
 RestartSec=5
 
